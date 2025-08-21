@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Collectible Market Analysis</title>
+  <meta name="description" content="Embed and use the Collectible Market Analysis tool in a sleek, responsive shell." />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #0f172a;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --brand: #00d1b2; /* teal-ish */
+      --accent: #60a5fa;
+      --ring: rgba(96,165,250,.5);
+      --border: #1f2937;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --brand: #0ea5e9;
+      --accent: #6366f1;
+      --ring: rgba(14,165,233,.35);
+      --border: #e5e7eb;
+      --shadow: 0 10px 30px rgba(2,6,23,.08);
+    }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font-weight: 800; letter-spacing: .2px;
+    }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      box-shadow: var(--shadow);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      appearance: none; border: 1px solid var(--border);
+      background: var(--card); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; cursor: pointer;
+      transition: transform .08s ease, box-shadow .2s ease, border-color .2s ease;
+      box-shadow: var(--shadow);
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: 0 14px 34px rgba(0,0,0,.15); }
+    .btn.primary { background: linear-gradient(135deg, var(--brand), var(--accent)); color: white; border-color: transparent; }
+    .btn.ghost { background: transparent; box-shadow: none; }
+    .select {
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+      outline: none; box-shadow: var(--shadow);
+    }
+    .select:focus, .btn:focus { box-shadow: 0 0 0 4px var(--ring); border-color: var(--accent); }
+
+    .hero { margin-top: 28px; display: grid; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-inner { padding: 18px; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .controls .spacer { flex: 1; }
+
+    .frame-wrap { position: relative; margin-top: 14px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+    iframe {
+      width: 100%;
+      height: 720px; /* default */
+      display: block; border: 0;
+      background: #0b1220;
+    }
+    .loading {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      background: radial-gradient(1200px 400px at 50% -20%, rgba(96,165,250,.08), transparent),
+                  linear-gradient(0deg, rgba(0,0,0,.25), rgba(0,0,0,.25));
+      color: #fff; font-weight: 600; letter-spacing: .3px;
+      opacity: 0; pointer-events: none; transition: opacity .2s ease;
+    }
+    .loading.show { opacity: 1; pointer-events: auto; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .kpi { padding: 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); }
+    .kpi .label { color: var(--muted); font-size: 12px; }
+    .kpi .value { font-size: 22px; font-weight: 800; margin-top: 6px; }
+
+    footer { opacity: .7; font-size: 13px; padding: 24px 0; }
+
+    @media (max-width: 900px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      iframe { height: 640px; }
+    }
+    @media (max-width: 600px) {
+      .nav { flex-direction: column; align-items: stretch; gap: 12px; }
+      .controls { gap: 8px; }
+      iframe { height: 560px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <div class="brand" aria-label="Collectible Market Analysis">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div style="font-size: 18px; line-height: 1;">Collectible Market Analysis</div>
+          <div style="font-size: 12px; color: var(--muted);">Embed of Bay Trends tool</div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button class="btn ghost" id="themeToggle" aria-pressed="false" aria-label="Toggle theme">🌙 Theme</button>
+        <a class="btn primary" href="https://bay-trends-jaydataiot.replit.app" target="_blank" rel="noopener">Open Full App</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="card">
+        <div class="card-inner">
+          <div class="controls" role="group" aria-label="Viewer controls">
+            <label for="heightSelect">Viewport</label>
+            <select id="heightSelect" class="select" aria-label="Choose viewport height">
+              <option value="560">Compact</option>
+              <option value="640">Comfort</option>
+              <option value="720" selected>Desktop</option>
+              <option value="840">Tall</option>
+              <option value="1000">Max</option>
+            </select>
+
+            <button id="reloadBtn" class="btn" title="Reload the embedded app">Reload</button>
+            <button id="copyLinkBtn" class="btn" title="Copy app URL to clipboard">Copy Link</button>
+            <div class="spacer"></div>
+            <span style="color: var(--muted); font-size: 13px;">Secure embed with loading state</span>
+          </div>
+
+          <div class="frame-wrap" id="frameWrap">
+            <div class="loading show" id="loader" aria-live="polite">Loading market analysis…</div>
+            <iframe
+              id="appFrame"
+              title="Bay Trends — Collectible Market Analysis"
+              src="https://bay-trends-jaydataiot.replit.app"
+              allow="clipboard-read; clipboard-write; fullscreen"
+              referrerpolicy="no-referrer-when-downgrade"
+              loading="eager"
+            ></iframe>
+          </div>
+
+          <div class="kpis" aria-hidden="true">
+            <div class="kpi"><div class="label">Status</div><div class="value" id="kpi-status">Connecting…</div></div>
+            <div class="kpi"><div class="label">Load Time</div><div class="value" id="kpi-load">—</div></div>
+            <div class="kpi"><div class="label">Viewport</div><div class="value" id="kpi-viewport">720px</div></div>
+            <div class="kpi"><div class="label">Last Refresh</div><div class="value" id="kpi-refresh">—</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Pro tip: If the app doesn’t display, your browser or network may block third‑party embeds. Use “Open Full App.”</div>
+    </footer>
+  </div>
+
+  <noscript>
+    <div class="container">
+      <div class="card"><div class="card-inner">JavaScript is required to load the embedded tool. You can still <a href="https://bay-trends-jaydataiot.replit.app" target="_blank" rel="noopener">open it in a new tab</a>.</div></div>
+    </div>
+  </noscript>
+
+  <script>
+    (function(){
+      const frame = document.getElementById('appFrame');
+      const loader = document.getElementById('loader');
+      const hSel = document.getElementById('heightSelect');
+      const kStatus = document.getElementById('kpi-status');
+      const kLoad = document.getElementById('kpi-load');
+      const kView = document.getElementById('kpi-viewport');
+      const kRefresh = document.getElementById('kpi-refresh');
+      const reloadBtn = document.getElementById('reloadBtn');
+      const copyLinkBtn = document.getElementById('copyLinkBtn');
+      const themeToggle = document.getElementById('themeToggle');
+
+      // Theme toggle with persistence
+      const savedTheme = localStorage.getItem('cma_theme');
+      if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+      themeToggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = current === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('cma_theme', next);
+        themeToggle.setAttribute('aria-pressed', next === 'dark');
+      });
+
+      // Loader and simple perf timing
+      let start = performance.now();
+      function showLoader(show){ loader.classList.toggle('show', !!show); }
+      showLoader(true);
+      frame.addEventListener('load', () => {
+        const ms = Math.max(0, Math.round(performance.now() - start));
+        kLoad.textContent = ms + ' ms';
+        kStatus.textContent = 'Ready';
+        kRefresh.textContent = new Date().toLocaleTimeString();
+        showLoader(false);
+      });
+      frame.addEventListener('error', () => {
+        kStatus.textContent = 'Error loading';
+        showLoader(false);
+      });
+
+      // Height control
+      const setHeight = (v) => { frame.style.height = v + 'px'; kView.textContent = v + 'px'; };
+      setHeight(hSel.value);
+      hSel.addEventListener('change', e => setHeight(e.target.value));
+
+      // Reload control
+      reloadBtn.addEventListener('click', () => {
+        showLoader(true); kStatus.textContent = 'Reloading…'; start = performance.now();
+        // bust cache w/ noop param
+        const url = new URL(frame.src);
+        url.searchParams.set('_ts', Date.now());
+        frame.src = url.toString();
+      });
+
+      // Copy link
+      copyLinkBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText('https://bay-trends-jaydataiot.replit.app');
+          copyLinkBtn.textContent = 'Copied!';
+          setTimeout(() => copyLinkBtn.textContent = 'Copy Link', 1200);
+        } catch (e) {
+          alert('Could not copy. Link: https://bay-trends-jaydataiot.replit.app');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
